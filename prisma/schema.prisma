@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  REPORTER
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  username   String
+  password   String
+  is_active  Boolean  @default(true)
+  role       Role     @default(REPORTER)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
