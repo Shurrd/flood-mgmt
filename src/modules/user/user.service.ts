@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import createUserDto from './dto/createUser.dto';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UserService {
@@ -15,6 +16,23 @@ export class UserService {
   }
 
   async create(dto: createUserDto) {
-    return await this.prisma.user.create({ data: dto });
+    const user = await this.prisma.user.findUnique({
+      where: { username: dto.username },
+    });
+
+    if (user) throw new BadRequestException('Username already exists');
+
+    const hashPassword = await bcrypt.hash(dto.password, 10);
+
+    await this.prisma.user.create({
+      data: {
+        ...dto,
+        password: hashPassword,
+      },
+    });
+
+    return {
+      message: 'User created successfully',
+    };
   }
 }
